@@ -1,27 +1,75 @@
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
+#include <time.h>
+
+
+int reponseAleatoire(int nombreDeReponses) {
+    return rand() % nombreDeReponses;  
+}
 
 void dialogueChatbot() {
-    char input[100];
+    char entree[100];
 
-    printf("BoOtchAt:\t Bonjour!n Pose-moi une question ou tape 'exit' pour quitter.\n");
+    
+    char *motsClesPositifs[] = {"heureux", "super", "bien", "joyeux"};
+    char *motsClesNegatifs[] = {"triste", "en colère", "abattu", "déçu"};
+    char *motsClesNeutres[] = {"bonjour", "comment ça va", "aide"};
+
+    char *reponsesPositives[] = {
+        "C'est génial ! Garde cette énergie positive ! ",
+        "Super ! Je suis tellement content de l'entendre ! ",
+        "C'est top ! Continue à sourire ! "
+    };
+    char *reponsesNegatives[] = {
+        "Oh non ! J'espère que ça ira mieux bientôt.",
+        "Désolé d'entendre ça. Si tu veux en parler, je suis là.",
+        "J'espère que ta journée s'améliorera ! Prends soin de toi."
+    };
+    char *reponsesNeutres[] = {
+        "Bonjour ! Comment puis-je t'aider aujourd'hui ?",
+        "Salut ! Que puis-je faire pour toi ?",
+        "Hé ! De quoi veux-tu parler ?"
+    };
+
+    srand(time(NULL));  
+
+    printf("BoOtchAt:\t Bonjour!\n Pose-moi une question ou tape 'exit' pour quitter.\n");
 
     while (1) {
         printf("Vous: ");
-        fgets(input, sizeof(input), stdin);
-        input[strcspn(input, "\n")] = 0; 
-        if (strcmp(input, "exit") == 0) {
-            printf("BoOtchAt:\t Au revoir!\n");
+        fgets(entree, sizeof(entree), stdin);
+        entree[strcspn(entree, "\n")] = 0;  
+
+        if (strcmp(entree, "exit") == 0) {
+            printf("BoOtchAt: Au revoir!\n");
             break;
         }
-        else if (strstr(input, "comment ça va") != NULL) {
-            printf("BoOtchAt: Je vais bien, merci!\n");
+
+    
+        int sentiment = 0;  
+        for (int i = 0; i < sizeof(motsClesPositifs) / sizeof(motsClesPositifs[0]); i++) {
+            if (strstr(entree, motsClesPositifs[i]) != NULL) {
+                sentiment = 1;  
+                break;
+            }
         }
-        else if (strstr(input, "quel est ton nom") != NULL) {
-            printf("BoOtchAt: Je suis BoOtchAt, votre assistant virtuel.\n");
+
+        if (sentiment == 0) {  
+            for (int i = 0; i < sizeof(motsClesNegatifs) / sizeof(motsClesNegatifs[0]); i++) {
+                if (strstr(entree, motsClesNegatifs[i]) != NULL) {
+                    sentiment = -1;  
+                    break;
+                }
+            }
         }
-        else {
-            printf("BoOtchAt: Desole, je n'ai pas compris.\n");
+
+        if (sentiment == 1) {
+            printf("BoOtchAt: %s\n", reponsesPositives[reponseAleatoire(3)]);
+        } else if (sentiment == -1) {
+            printf("BoOtchAt: %s\n", reponsesNegatives[reponseAleatoire(3)]);
+        } else {
+            printf("BoOtchAt: %s\n", reponsesNeutres[reponseAleatoire(3)]);
         }
     }
 }
@@ -40,12 +88,10 @@ int main() {
 
         if (choix == 1) {
             dialogueChatbot();
-        }
-        else if (choix == 2) {
+        } else if (choix == 2) {
             printf("BoOtchAt: Au revoir !\n");
             break;
-        }
-        else {
+        } else {
             printf("Choix invalide, reessayez.\n");
         }
     }
